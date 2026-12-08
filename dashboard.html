@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Medical Store Dashboard</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f1f5f9;color:#1e293b}
+header{background:#0f172a;color:white;padding:22px;text-align:center}
+header h1{margin:0}
+.container{padding:25px;max-width:1100px;margin:auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px}
+.card{background:white;padding:22px;border-radius:12px;box-shadow:0 2px 8px #ddd}
+.card h3{color:#2563eb}
+.card p{font-size:25px;font-weight:bold}
+section{background:white;padding:22px;margin-top:22px;border-radius:12px}
+input{padding:11px;margin:5px;border:1px solid #cbd5e1;border-radius:6px}
+button{padding:11px 16px;background:#2563eb;color:white;border:0;border-radius:6px;cursor:pointer}
+button:hover{background:#1d4ed8}
+table{width:100%;border-collapse:collapse;margin-top:15px}
+th,td{padding:12px;border-bottom:1px solid #ddd;text-align:left}
+th{background:#e2e8f0}
+.delete{background:#dc2626}
+</style>
+</head>
+<body>
+
+<header>
+<h1>Medical Store Management System</h1>
+<p>Admin Dashboard</p>
+</header>
+
+<div class="container">
+
+<div class="cards">
+<div class="card"><h3>Total Medicines</h3><p id="total">0</p></div>
+<div class="card"><h3>Total Stock</h3><p id="stock">0</p></div>
+<div class="card"><h3>Low Stock</h3><p id="low">0</p></div>
+<div class="card"><h3>Total Sales</h3><p id="sales">Rs. 0</p></div>
+</div>
+
+<section>
+<h2>Add New Medicine</h2>
+<input id="name" placeholder="Medicine Name">
+<input id="qty" type="number" placeholder="Quantity">
+<input id="price" type="number" placeholder="Price">
+<input id="expiry" type="date">
+<button onclick="addMedicine()">Add Medicine</button>
+</section>
+
+<section>
+<h2>Medicine Inventory</h2>
+<input id="search" placeholder="Search medicine..." oninput="showMedicines()">
+<table>
+<thead>
+<tr>
+<th>Name</th><th>Quantity</th><th>Price</th>
+<th>Expiry</th><th>Action</th>
+</tr>
+</thead>
+<tbody id="medicineList"></tbody>
+</table>
+</section>
+
+<section>
+<h2>Record a Sale</h2>
+<input id="saleName" placeholder="Medicine Name">
+<input id="saleQty" type="number" placeholder="Quantity Sold">
+<button onclick="makeSale()">Record Sale</button>
+<p id="message"></p>
+</section>
+
+</div>
+
+<script>
+let medicines=JSON.parse(localStorage.getItem("medicines")||"[]");
+let sales=Number(localStorage.getItem("sales")||0);
+
+function save(){
+localStorage.setItem("medicines",JSON.stringify(medicines));
+localStorage.setItem("sales",sales);
+showMedicines();
+}
+
+function addMedicine(){
+let name=document.getElementById("name").value.trim();
+let qty=Number(document.getElementById("qty").value);
+let price=Number(document.getElementById("price").value);
+let expiry=document.getElementById("expiry").value;
+
+if(!name||!expiry||!Number.isInteger(qty)||qty<=0||!Number.isFinite(price)||price<=0){
+alert("Please enter valid medicine details.");
+return;
+}
+
+medicines.push({name,qty,price,expiry});
+document.getElementById("name").value="";
+document.getElementById("qty").value="";
+document.getElementById("price").value="";
+document.getElementById("expiry").value="";
+save();
+}
+
+function showMedicines(){
+let list=document.getElementById("medicineList");
+let search=document.getElementById("search").value.toLowerCase();
+list.innerHTML="";
+medicines.forEach((m,i)=>{
+if(m.name.toLowerCase().includes(search)){
+list.innerHTML+=`<tr>
+<td>${escapeHTML(m.name)}</td>
+<td>${m.qty}</td>
+<td>Rs. ${m.price}</td>
+<td>${m.expiry}</td>
+<td><button class="delete" onclick="removeMedicine(${i})">Delete</button></td>
+</tr>`;
+}
+});
+document.getElementById("total").innerText=medicines.length;
+document.getElementById("stock").innerText=medicines.reduce((a,m)=>a+m.qty,0);
+document.getElementById("low").innerText=medicines.filter(m=>m.qty<10).length;
+document.getElementById("sales").innerText="Rs. "+sales;
+}
+
+function escapeHTML(value){
+return value.replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+function removeMedicine(i){
+if
